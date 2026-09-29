@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft 365 設定変更 設計書</title>
+<style>
+:root{--navy:#1E2761;--navy2:#2F3F94;--ice:#CADCFC;--card:#EEF3FB;--risk:#B23A48;--riskbg:#F9ECED;--green:#2E7D32;--greenbg:#EAF4EB;--amber:#97690A;--amberbg:#FBF3DF;--gray:#5A6472;--graybg:#F1F2F4;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Yu Gothic","Meiryo",sans-serif;color:#222;line-height:1.75;background:#fff;}
+.layout{display:flex;min-height:100vh;}
+nav{width:270px;background:var(--navy);color:#fff;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;padding:24px 0;}
+nav .nav-title{font-size:14px;font-weight:bold;padding:0 20px 14px;border-bottom:1px solid var(--navy2);margin-bottom:10px;color:var(--ice);}
+nav a{display:block;color:#D8E4FA;text-decoration:none;font-size:12.5px;padding:7px 20px;border-left:3px solid transparent;}
+nav a:hover{background:var(--navy2);}
+nav a.active{background:var(--navy2);border-left-color:var(--ice);color:#fff;font-weight:bold;}
+main{margin-left:270px;padding:48px 56px;max-width:1100px;}
+h1{color:var(--navy);font-size:26px;margin-bottom:6px;}
+.docmeta{color:var(--gray);font-size:12.5px;margin-bottom:28px;}
+h2{color:var(--navy);font-size:20px;margin:44px 0 14px;padding:8px 14px;background:var(--card);border-radius:6px;}
+h3{color:var(--navy2);font-size:16px;margin:26px 0 10px;}
+p{margin-bottom:10px;font-size:14px;}
+ul,ol{margin:0 0 12px 22px;font-size:14px;}
+li{margin-bottom:5px;}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:13px;}
+th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-weight:bold;border:1px solid #C9D4E8;}
+td{border:1px solid #C9D4E8;padding:7px 10px;vertical-align:top;}
+tr:nth-child(even) td{background:#F7F9FD;}
+.box{border-radius:8px;padding:14px 18px;margin:14px 0;font-size:13.5px;}
+.box.warn{background:var(--amberbg);border-left:4px solid var(--amber);}
+.box.risk{background:var(--riskbg);border-left:4px solid var(--risk);}
+.box.ok{background:var(--greenbg);border-left:4px solid var(--green);}
+.box.info{background:var(--card);border-left:4px solid var(--navy2);}
+.box b.lbl{display:block;margin-bottom:4px;}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:bold;margin-right:4px;white-space:nowrap;}
+.tag.p1{background:var(--greenbg);color:var(--green);}
+.tag.p2{background:var(--amberbg);color:var(--amber);}
+.tag.p3{background:var(--card);color:var(--navy);}
+.tag.keep{background:var(--graybg);color:var(--gray);}
+a.ext{color:var(--navy2);}
+@media print{nav{display:none;}main{margin:0;padding:10mm;max-width:none;}h2{break-after:avoid;}table{break-inside:auto;}tr{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+<div class="nav-title">Microsoft 365 設定変更<br>設計書</div>
+<a href="#s1">1. 文書情報・目的</a>
+<a href="#s2">2. 現状と課題</a>
+<a href="#s3">3. 設計方針</a>
+<a href="#s4">4. 全体設計</a>
+<a href="#s5">5. 詳細設計：監査・ログ</a>
+<a href="#s6">6. 詳細設計：環境ガバナンス</a>
+<a href="#s7">7. 詳細設計：DLP</a>
+<a href="#s8">8. 詳細設計：課金統制</a>
+<a href="#s9">9. 詳細設計：Copilot設定</a>
+<a href="#s10">10. 詳細設計：エージェント統制</a>
+<a href="#s11">11. 詳細設計：情報保護</a>
+<a href="#s12">12. 通知設計</a>
+<a href="#s13">13. 実施計画と依存関係</a>
+<a href="#s14">14. 検証とロールバック</a>
+<a href="#s15">15. 見送り事項と再評価条件</a>
+<a href="#s16">16. 未確定事項（要事前確認）</a>
+<a href="#s17">17. 変更管理・文書管理</a>
+</nav>
+<main>
+<h1>Microsoft 365 設定変更 設計書</h1>
+<p class="docmeta">版数 1.0 ／ 作成日 2026年8月3日 ／ 作成 情報システム部門 ／ 承認 IT管理責任者（承認欄：本紙スライド承認をもって設計承認とする）<br>
+対象：Microsoft 365管理センター・Power Platform管理センター・Microsoft Purview ／ 前提ライセンス：Microsoft 365 E3 ＋ Microsoft 365 Copilot（全ユーザー割当）</p>
+
+<h2 id="s1">1. 文書情報・目的・適用範囲</h2>
+<p>本書は、2026-08-03の実機確認で「ほぼ全項目が既定値のまま」であることが判明したMicrosoft 365テナントに対し、<b>全社利用促進を止めずに「人の善意」ではなく「仕組み」で守る</b>ための設定変更を設計するものである。説明・承認用スライド（本紙＋別紙2部）で提案・承認された内容を、実装可能な粒度に落とす。</p>
+<table>
+<tr><th style="width:32%">関連文書</th><th>役割</th></tr>
+<tr><td>設定見直し_管理責任者説明資料.pptx</td><td>本紙。3原則・6カテゴリ・Phase計画・承認依頼8項目</td></tr>
+<tr><td>別紙_利用上限と通知体制の提案.pptx</td><td>請求ポリシー未設定の裏側（利用上限）と通知体制</td></tr>
+<tr><td>別紙_エージェント作成共有統制の提案.pptx</td><td>Copilot Studio制限方針の仕組み化とAgent Builderの仕様限界</td></tr>
+<tr><td>M365設定パラメータシート.xlsx（初版）</td><td>項目の説明・推奨理由（リファレンス）</td></tr>
+<tr><td><b>M365設定パラメータシート_変更後.xlsx</b></td><td><b>本書の設計値の項目別一覧＋実施記録簿（実装時はこれを正とする）</b></td></tr>
+<tr><td>M365設定変更_運用設計案.html</td><td>実施後の定例運用・機能更新確認（引き継ぎ前提）</td></tr>
+</table>
+<div class="box warn"><b class="lbl">本書全体の前提</b>画面名・メニュー階層・機能仕様はMicrosoftのUI更新で変わる。各設定の実装直前に、必ず最新の公式ドキュメント（<a class="ext" href="https://learn.microsoft.com/ja-jp/" target="_blank" rel="noopener">Microsoft Learn</a>）で設定箇所と前提条件を確認すること。本書の「要確認」表記は未検証事項を意味する（16章に集約）。</div>
+
+<h2 id="s2">2. 現状と課題（2026-08-03 実機確認）</h2>
+<ul>
+<li>パラメータシート39項目中<b>38項目が推奨値と逆、または未設定</b>（初期値のまま）。ポリシー類の設定は0件。</li>
+<li>唯一の例外：<b>保持ポリシー5年</b>（M365導入時設定。ただしCopilot対話は対象外）。</li>
+<li><b>監査記録が無効</b>。ログは遡って取得できないため、有効化が全項目の最優先。</li>
+<li>Power Platformは誰でも環境を作成可能。業務資産が管理環境外に散在する懸念（現状は人手の棚卸し・移行で対応中）。</li>
+<li>エージェントビルダーの個別共有には製品として制限機能が存在しない（Microsoftサポート2件起票で確認済み）。組織全体共有の制限・外部ソース制限は設定済み。</li>
+<li>課金ポリシー・Pay-as-you-goは未設定＝意図しない課金は発生しないが、上限到達時は「静かに止まる」（別紙参照）。</li>
+</ul>
+
+<h2 id="s3">3. 設計方針</h2>
+<table>
+<tr><th style="width:18%">原則</th><th>内容</th></tr>
+<tr><td><b>止めない</b></td><td>全社利用促進を継続。禁止ではなく「安全な範囲を広く用意する」設計。E3標準の業務連携は全て維持する。</td></tr>
+<tr><td><b>頼らない</b></td><td>セキュリティ意識（善意）は継続してもらうが統制の前提にしない。意図しない違反を設定が事前に防ぐ。</td></tr>
+<tr><td><b>言える</b></td><td>「誰が・何を・いつ」を記録し、監査に対して「管理・監視できている」と説明できる状態を作る。</td></tr>
+<tr><td>費用ゼロ原則</td><td>今回の実施項目はすべて追加費用なし（E3＋Copilotの範囲）。E5/E7系は見送り・検討扱い（15章）。</td></tr>
+<tr><td>段階適用（シミュレート優先）</td><td>利用者影響ゼロのものから3 Phaseで適用。ポリシー類はシミュレート／監査モードで適用し「把握」を目的とする。ブロックは「現在未使用・新規コネクタ（影響ゼロ）」と「実リスクがデータで確認され個別承認を得たもの」のみ（別紙「実施方針確定」参照）。</td></tr>
+<tr><td>記録主義</td><td>実施のたびに変更後パラメータシートへ記録（実施後の値・実施日・実施者）。運用は運用設計案に引き継ぐ。</td></tr>
+</table>
+
+<h2 id="s4">4. 全体設計</h2>
+<table>
+<tr><th>設計領域</th><th>主な設定</th><th>Phase</th><th>実施権限</th></tr>
+<tr><td>5. 監査・ログ</td><td>監査有効化／月次退避運用</td><td><span class="tag p1">Phase 1</span></td><td>グローバル管理者 ほか</td></tr>
+<tr><td>6. 環境ガバナンス</td><td>環境作成制限／棚卸し・移行／環境ルーティング</td><td><span class="tag p1">Phase 1</span><span class="tag p2">Phase 2</span></td><td>Power Platform管理者</td></tr>
+<tr><td>7. DLP（コネクタ統制）</td><td>テナント全体＋Default強化＋新コネクタ既定ブロック</td><td><span class="tag p2">Phase 2</span></td><td>Power Platform管理者</td></tr>
+<tr><td>8. 課金統制</td><td>自動要求無効／セルフサービス購入停止／PAYG未設定維持</td><td><span class="tag p1">Phase 1</span></td><td>グローバル管理者／課金管理者</td></tr>
+<tr><td>9. Copilot設定</td><td>Web検索オフ／エージェント承認制／ピン留め／対話保持</td><td><span class="tag p2">Phase 2</span><span class="tag p3">Phase 3</span></td><td>グローバル管理者</td></tr>
+<tr><td>10. エージェント統制</td><td>CS環境毎ナレッジ制限／共有監視運用／AB規程・点検</td><td><span class="tag p2">Phase 2</span></td><td>Power Platform管理者 ほか</td></tr>
+<tr><td>11. 情報保護</td><td>秘密度ラベル／Purview DLP／保持ポリシー</td><td><span class="tag p3">Phase 3</span></td><td>コンプライアンス管理者</td></tr>
+<tr><td>12. 通知設計</td><td>通知先＝情シスグループアカウントへ統一</td><td><span class="tag p1">Phase 1</span></td><td>各管理者</td></tr>
+</table>
+<p>項目別の設計値・現状値・記録欄は<b>変更後パラメータシート</b>（3シート・44項目）を正とする。</p>
+
+<h2 id="s5">5. 詳細設計：監査・ログ</h2>
+<table>
+<tr><th style="width:24%">設計項目</th><th>設計値・実装内容</th></tr>
+<tr><td>監査記録の有効化</td><td>Purviewポータル＞監査で有効化を確認・実行。<b>全設定の中で最初に実施</b>（記録は有効化以降のみ）。反映まで最大数時間〜24時間を見込む。</td></tr>
+<tr><td>保持と退避</td><td>E3＝監査(Standard)・保持180日。<b>月次で全期間分をCSVエクスポート</b>し、アクセス制限付きの保管場所（情シス専用SharePointサイト等）へ退避。手順・様式は運用設計案4章。</td></tr>
+<tr><td>Copilot対話の記録</td><td>監査有効化によりCopilot対話イベント（CopilotInteraction）が記録対象になることを、有効化後にテスト検索で確認する。</td></tr>
+<tr><td>閲覧権限</td><td>監査検索は閲覧専用ロール（監査閲覧者等）を運用担当者に割当。グローバル管理者の常用はしない。</td></tr>
+</table>
+<div class="box info"><b class="lbl">検証方法</b>有効化から24時間後、自分のファイル操作とCopilotへのテスト質問が監査検索でヒットすることを確認し、結果の画面控えを初回記録として保存する。</div>
+
+<h2 id="s6">6. 詳細設計：環境ガバナンス</h2>
+<h3>6.1 環境作成の制限（Phase 1）</h3>
+<p>PPAC＞設定（テナント設定）で、<b>運用・サンドボックス・開発者・試用版</b>の各環境作成を「特定の管理者のみ」に変更する。既存環境・既存アプリへの影響はない。新規環境は申請制とし、環境台帳（運用設計案 様式）に記録して払い出す。</p>
+<h3>6.2 棚卸しと移行（Phase 1開始〜Phase 3完了）</h3>
+<ol>
+<li>環境一覧の取得：環境名・種類・作成者・作成日・Dataverse有無を台帳化（Global Readerで実施可）。</li>
+<li>各環境のリソース（アプリ・フロー・エージェント）と所有者、テナントレベル分析による利用実態を確認。</li>
+<li>業務利用が判明したものは所有者ヒアリングのうえ「管理環境へ移行／存続／削除」を判定。</li>
+<li>移行はソリューション経由：ソリューション化→エクスポート→管理環境へインポート→接続・接続参照の再設定→動作確認→利用者へURL案内→旧環境は並行稼働後に無効化→削除。</li>
+</ol>
+<div class="box warn"><b class="lbl">移行時の注意（設計上の制約）</b>①Dataverseテーブルのデータ本体は別途移行が必要　②共有設定は引き継がれないため移行先で再共有　③URLが変わるため利用者への切替案内が必須　④移行作業はIT部門主導とし、利用者の負担は動作確認のみ。</div>
+<h3>6.3 環境の定義とDataverse容量の配分</h3>
+<p>正式な環境の種類を定義して台帳化する：①Default環境（全社共用。ルーティング導入後は新規の個人試作が入らない）②本人専用の開発者環境（ルーティング払い出し）③管理環境（部門・業務アプリ本番。申請で払い出し）④必要に応じ検証環境。定義に該当しない環境は「定義外」として棚卸しの移行・削除判定対象とする。Dataverse容量はテナント共有プールから消費されるため、環境定義とセットで配分方針を定め、月次で環境別使用量を実測（80%到達で整理または追加起案）。追加容量の購入・配分は申請・承認ベースとし、「請求ポリシーなし＝勝手な課金は起きない」の現状を維持する。環境ごとの厳密な上限設定の可否は実装時に最新仕様を確認（16章）。</p>
+<h3>6.4 環境ルーティング（Phase 2）</h3>
+<p>PPAC＞設定＞環境ルーティングを有効化し、新規に作成を始めた利用者を<b>本人専用の開発者環境へ自動誘導</b>する。「作らせない」ではなく「安全な場所に自動で着地させる」ことで、Default環境・管理環境の汚染を防ぎつつ利用促進と両立させる。業務利用に育ったものは申請ベースで管理環境へ昇格（6.2の移行手順を使用）。</p>
+<div class="box risk"><b class="lbl">実装前の必須確認（16章参照）</b>環境ルーティングの前提条件・作成される開発者環境の種別・ライセンス条件は変更されることがある。有効化前に公式ドキュメント（<a class="ext" href="https://learn.microsoft.com/ja-jp/power-platform/admin/default-environment-routing" target="_blank" rel="noopener">Environment routing</a>）で確認し、確認結果をパラメータシート備考に記録する。</div>
+
+<h2 id="s7">7. 詳細設計：DLP（コネクタ統制）</h2>
+<h3>7.1 ポリシー構成</h3>
+<table>
+<tr><th>ポリシー</th><th>適用範囲</th><th>分類設計</th></tr>
+<tr><td>①テナント基本ポリシー</td><td>全環境（除外なし）</td><td><b>ビジネス</b>：SharePoint／Outlook／Teams／OneDrive／Forms／Approvals／Planner／Office 365 Users 等のE3標準業務コネクタ。<b>非ビジネス</b>：判断保留のもの。<b>ブロック</b>：個人向けクラウドストレージ・SNS・外部メール送信系・HTTP系。</td></tr>
+<tr><td>②Default環境強化ポリシー</td><td>Default環境のみ</td><td>①に加えHTTP系・カスタムコネクタを全面ブロック（全ユーザーが触れる環境のため最も厳格に）。</td></tr>
+<tr><td>③新コネクタ既定分類</td><td>データポリシー既定設定</td><td>新規リリースコネクタは「ブロック」を既定とし、申請・審査後に個別でビジネスへ移動。</td></tr>
+</table>
+<h3>7.2 適用手順（シミュレート優先・停止事故を構造的に防ぐ）</h3>
+<ol>
+<li>インベントリで全アプリ・フローの使用コネクタを棚卸しし、「仮にブロックした場合に誰が・何件該当するか」を実測（机上シミュレート）して記録する。</li>
+<li>ブロックへ分類するのは<b>現在利用ゼロのコネクタと新規リリースコネクタの既定分類のみ</b>＝止まるものが存在しないため利用者影響ゼロで適用できる。</li>
+<li>使用中のコネクタはブロックしない。利用実態の記録を継続し、実リスクが確認された場合のみ所有者調整→個別承認→ブロック化を起案する。適用後1週間はフロー失敗通知を重点監視（12章）。</li>
+</ol>
+<div class="box risk"><b class="lbl">設計上の注意</b>使用中のコネクタをブロックへ入れると違反フローは停止する。本設計はブロック対象を未使用コネクタに限定することでこの事故を構造的に回避する。既存接続への強制適用（Start-DLPEnforcementOnConnectionsInTenant）は停止副作用があるため使用しない。Power Platform DLPのシミュレーション機能の提供状況は実装時に最新仕様を確認（あれば手順1を代替）。</div>
+
+<h2 id="s8">8. 詳細設計：課金統制</h2>
+<table>
+<tr><th style="width:28%">設計項目</th><th>設計値・実装内容</th></tr>
+<tr><td>ライセンス自動要求</td><td>PPAC＞課金＞ライセンス＞自動要求ポリシーを「割り当てない」で作成。Premiumは管理者の個別割当のみとする。</td></tr>
+<tr><td>セルフサービス購入・試用</td><td>MSCommerce PowerShell（Get/Set-MSCommercePolicy）で対象製品のAllowSelfServicePurchaseを無効化。対象製品一覧を実行ログとして保存。</td></tr>
+<tr><td>試用プランの自己取得</td><td>Remove-AllowedConsentPlans -Types "Internal" の適用を検討（管理者による代理割当は引き続き可能）。適用前に影響（既存の試用プラン保持者）を確認。</td></tr>
+<tr><td>従量課金（PAYG）</td><td>未設定を維持。必要が生じた環境のみ、申請・承認のうえ管理者が個別に設定する。</td></tr>
+<tr><td>Premium利用の申請制</td><td>業務上Premium機能が必要な場合の申請→費用対効果確認→承認→割当のフローを運用設計案7章に定義。</td></tr>
+</table>
+
+<h2 id="s9">9. 詳細設計：Copilot設定</h2>
+<table>
+<tr><th style="width:28%">設計項目</th><th>設計値・実装内容</th></tr>
+<tr><td>Web検索（オン維持＝リスク受容）</td><td><b>敢えてオフにせず、オンを維持する。</b><br>リスクの根拠：オンの間、プロンプトから自動生成された検索語がサービス境界外（Bing）へ送信され得る（文書本文そのものは送信されない。ただし検索語に案件名・型番・図面名等が含まれる可能性は残る）。<br>オフにしない根拠：オフでは最新情報・一般知識を要する回答の精度が明確に低下し、利用定着＝価値創造を損なうため。精度（利用価値）を優先する。<br>手当て：利用規程・教育で機密名称のプロンプト記載を禁止／DSPM for AI・監査ログで利用を可視化。<br>記録：本紙承認をもってリスク受容の意思決定記録とし、年次または仕様変更時に再評価する。</td></tr>
+<tr><td>エージェントの展開（Phase 2）</td><td>統合アプリでユーザーの自由追加を止め、管理者承認制へ。承認済みエージェントのみ「展開」で配布。承認基準は運用設計案7章。</td></tr>
+<tr><td>ピン留め（Phase 2）</td><td>Copilot Chatのピン留めをオン（利用促進・入口統一）。</td></tr>
+<tr><td>製品フィードバック（Phase 2）</td><td>ユーザーフィードバック設定をオフ（少なくともログ・スクリーンショット添付は不可）。</td></tr>
+<tr><td>対話の保持（Phase 3）</td><td>Purview保持ポリシーに「Teamsチャットと Copilotの対話」ロケーションを追加。<b>年限は文書保存規程・既存5年保持と突合して決定</b>（決定するまで既定の無統制状態が続く点に留意）。</td></tr>
+</table>
+
+<h2 id="s10">10. 詳細設計：エージェント統制</h2>
+<h3>10.1 Copilot Studio製（設定で統制）</h3>
+<table>
+<tr><th style="width:30%">設計項目</th><th>設計値・実装内容</th></tr>
+<tr><td>共有制限（Phase 2）</td><td>PPAC＞テナント設定＞Copilot Studioの共有制御で、組織全体への共有を管理者許可制に。個別共有は制限対象外（仕様）のため10.3の監視で補完。</td></tr>
+<tr><td>生成AI設定（Phase 2）</td><td>地域間データ移動はオフ。Bing Web検索は許可を維持（M365側＝9章と同じ精度優先のリスク受容。エージェント承認時に用途単位で要否を確認する）。</td></tr>
+<tr><td>外部ソース（ナレッジ）制限（Phase 2）</td><td><b>環境ごとの設定に依存するため、管理環境とルーティング先の開発者環境の双方に設定</b>（片方だけでは穴が残る）。新規環境の払い出し時にも標準適用（運用設計案の環境払い出し手順に組込み）。</td></tr>
+<tr><td>共有監視の運用化</td><td>月次でインベントリ（PPAC）から共有状況を棚卸しし環境台帳へ記録。現在の「日々の目視確認」から「記録が残る定例運用」へ引き継ぐ。</td></tr>
+</table>
+<h3>10.2 エージェントビルダー製（規程と監視で補完）</h3>
+<div class="box risk"><b class="lbl">設計の前提（確認済みの製品仕様の限界）</b>①個別（アカウント指定）共有の制限機能なし＝グループアカウント指定で実質全員共有が可能（Microsoftサポート2件起票で確認済み・代替手段なし）　②直接添付ナレッジはSharePoint権限で制御不可　③共有状況の可視化はE7ライセンス（Agent 365）なしでは不可（API経由でも不可）。<b>これらは利用企業側の設定では解決できない。</b></div>
+<ul>
+<li>組織全体共有の制限・外部ソース制限：<b>設定済み（維持）</b>。</li>
+<li>利用規程への明記：エージェント共有は所属部署内まで／グループアカウント指定による実質全員共有の禁止／機密情報の直接添付の禁止。</li>
+<li>四半期の定期点検（ヒアリング＋サンプル点検）：運用設計案5章。</li>
+<li>E7（Agent 365）による監視：事前検証→費用対効果→投資判断（15章の再評価条件）。</li>
+</ul>
+
+<h2 id="s11">11. 詳細設計：情報保護（Phase 3）</h2>
+<table>
+<tr><th style="width:28%">設計項目</th><th>設計値・実装内容</th></tr>
+<tr><td>秘密度ラベル</td><td>4段階（公開／社内限定／社外秘／機密）を定義し手動適用で全社公開。「機密」は暗号化＋閲覧権限制限を検討（暗号化時はCopilot参照にVIEW＋EXTRACT権限が必要になる点を考慮）。図面等の機密文書から段階適用。</td></tr>
+<tr><td>コンテナーラベル</td><td>Entra側の機能有効化後、SharePointサイト・Teamsチームへ適用。機密サイトから優先。</td></tr>
+<tr><td>Purview DLP</td><td>Exchange・SharePoint・OneDriveを対象に、日本の個人情報テンプレート（マイナンバー・クレジットカード等）を<b>「シミュレーションモード」で開始</b>（検知・記録のみ。利用者には一切表示されない）→検知件数を月次確認→必要な項目だけヒント表示→ブロックへ段階強化。0件が続く項目は強化しない。</td></tr>
+<tr><td>保持ポリシー</td><td>既存5年保持は維持し、対象ロケーション・年限を文書保存規程と突合。「Teamsチャットと Copilotの対話」を新規追加（9章）。</td></tr>
+</table>
+
+<h2 id="s12">12. 通知設計</h2>
+<p>通知の受け皿として<b>情報システム部門のグループアカウント（共有メールボックス等・E3範囲で作成）</b>を新設し、以下を集約する。個人宛にしない理由：継続性（異動・退職で途絶えない）・見落とし防止・セキュリティアラートの埋没防止・属人化排除。</p>
+<table>
+<tr><th>通知元</th><th>対象</th><th>設定箇所（実装時に最新UIで確認）</th></tr>
+<tr><td>Microsoft 365管理センター</td><td>サービス正常性／メッセージセンター（仕様変更予告）</td><td>各通知設定の送付先にグループを追加</td></tr>
+<tr><td>Power Platform管理センター</td><td>Dataverse容量アラート／ライセンス「要注意」警告</td><td>容量・ライセンス各画面＋月次定点観測で補完</td></tr>
+<tr><td>Power Automate</td><td>フロー失敗・一時停止</td><td>所有者通知に加え、重要フローは失敗通知アクションでグループ宛送信を標準化</td></tr>
+<tr><td>Copilot Studio</td><td>クレジット消費（枯渇予兆）</td><td>消費レポートの月次確認（通知機能がない場合は定点観測）</td></tr>
+<tr><td>Microsoft Purview</td><td>DLPアラート／監査関連アラート</td><td>アラートポリシーの通知先にグループを指定</td></tr>
+</table>
+
+<h2 id="s13">13. 実施計画と依存関係</h2>
+<table>
+<tr><th>Phase</th><th>実施項目（順序どおり）</th><th>依存関係</th></tr>
+<tr><td><span class="tag p1">Phase 1</span><br>承認後すぐ<br>（利用者影響ゼロ）</td><td>①監査記録の有効化（最優先）→②通知先グループアカウント作成＋通知設定→③自動要求無効化・セルフサービス購入停止→④環境作成の管理者限定→⑤テナントレベル分析有効化→⑥レポート匿名化オフ→⑦Purviewロール整備→⑧環境棚卸し開始</td><td>①は全ての前提（記録開始）。②は以降の全通知の受け皿。</td></tr>
+<tr><td><span class="tag p2">Phase 2</span><br>〜2週間</td><td>⑨DLP（棚卸し→シミュレート適用。ブロックは未使用・新規コネクタのみ）→⑩環境ルーティング（前提確認後）→⑪CS共有制限・生成AI・ナレッジ制限→⑫エージェント承認制・ピン留め（Web検索はオン維持＝リスク受容を記録）→⑬M365組織設定各種→⑭DSPM for AI→⑮業務資産の移行開始</td><td>⑨は棚卸し完了が前提。⑩は16章の確認完了が前提。⑪のナレッジ制限は⑩のルーティング先環境にも適用。</td></tr>
+<tr><td><span class="tag p3">Phase 3</span><br>1〜2か月</td><td>⑯秘密度ラベル定義・公開→⑰コンテナーラベル→⑱Purview DLP警告モード→⑲保持ポリシー（Copilot対話追加・既存5年突合）→⑳アイドルタイムアウト等の残項目→㉑移行完了・旧環境整理→㉒運用設計案への移管</td><td>⑲の年限は文書保存規程の確認（法務・総務）が前提。</td></tr>
+</table>
+<p>利用者告知は「使い方は変わりません。安心して使える土台が整います」を軸に、各Phase開始前にIT部門レビューのうえ発信する。</p>
+
+<h2 id="s14">14. 検証とロールバック</h2>
+<table>
+<tr><th>設定</th><th>検証方法</th><th>ロールバック</th></tr>
+<tr><td>監査有効化</td><td>24時間後にテスト操作が検索でヒットすること</td><td>なし（無効化しない。リスクもない）</td></tr>
+<tr><td>環境作成制限</td><td>一般ユーザーで作成メニューが不可になること</td><td>テナント設定を元に戻す（即時）</td></tr>
+<tr><td>環境ルーティング</td><td>テストユーザーの初回作成で開発者環境へ誘導されること</td><td>ルーティング無効化。作成済み開発者環境は残る（棚卸しで管理）</td></tr>
+<tr><td>DLPポリシー</td><td>未使用コネクタの新規接続がエラーになること／既存業務フローが1件も停止していないこと／検知・記録が機能していること</td><td>ポリシーの適用範囲から除外 or ポリシー削除（即時）。ブロック対象は未使用コネクタのみのため停止事故は構造上発生しない</td></tr>
+<tr><td>自動要求・セルフサービス</td><td>一般ユーザーでPremium自動取得・購入導線が塞がれていること</td><td>ポリシー削除／AllowSelfServicePurchase再有効化</td></tr>
+<tr><td>Copilot Web検索（オン維持）</td><td>規程・教育の周知完了と、DSPM for AIでの利用可視化が機能していることを確認</td><td>リスク環境が変化した場合はオフ化が可能（即時。ただし回答精度への影響を再周知のうえで）</td></tr>
+<tr><td>保持ポリシー追加</td><td>ポリシー状態が「成功」になること</td><td>ポリシー無効化（適用済みの保持は仕様上の残存に注意）</td></tr>
+<tr><td>秘密度ラベル</td><td>パイロット部門で適用・表示・（暗号化時）Copilot参照を確認</td><td>ラベルポリシーの公開範囲縮小。ラベル自体の削除は既適用文書に影響するため原則不可＝公開範囲で制御</td></tr>
+</table>
+
+<h2 id="s15">15. 見送り事項と再評価条件</h2>
+<table>
+<tr><th>見送り項目</th><th>必要ライセンス</th><th>代替統制</th><th>再評価条件</th></tr>
+<tr><td>自動ラベル付け</td><td>E5/E5 Compliance</td><td>手動ラベル＋教育</td><td>手動ラベル定着後、付与率が伸びない場合</td></tr>
+<tr><td>インサイダーリスク管理／通信コンプライアンス</td><td>E5系</td><td>監査ログ＋DLP＋規程</td><td>監査運用の実績を見て来期投資判断</td></tr>
+<tr><td>Customer Lockbox</td><td>E5</td><td>―（記録のみ）</td><td>E5導入時</td></tr>
+<tr><td>監査ログ1年保持</td><td>E5/監査Premium</td><td>月次エクスポート退避</td><td>退避運用の負荷が高い場合</td></tr>
+<tr><td>マネージド環境</td><td>利用者全員Premium相当</td><td>DLP＋作成制限＋ルーティング</td><td>共有ルール需要とE7検討に合わせ再評価</td></tr>
+<tr><td>E7（Agent 365）による共有監視</td><td>E7</td><td>規程＋四半期点検＋CS側監視</td><td><b>事前検証（AB製エージェントの共有状況が実際に確認できるか）→費用対効果→投資判断</b></td></tr>
+</table>
+
+<h2 id="s16">16. 未確定事項（実装前の要事前確認リスト）</h2>
+<table>
+<tr><th>No</th><th>確認事項</th><th>確認方法</th><th>影響する設計</th></tr>
+<tr><td>1</td><td>環境ルーティングの前提条件・作成される環境の種別・ライセンス条件の最新仕様</td><td>公式ドキュメント＋必要ならMS確認</td><td>6.3</td></tr>
+<tr><td>2</td><td>E7（Agent 365）でエージェントビルダー製の共有状況が実際に確認できるか</td><td>少数試験導入 or MS仕様確認</td><td>10.2／15章</td></tr>
+<tr><td>3</td><td>保持ポリシー「Teamsチャットと Copilotの対話」の正確なロケーション名・対象範囲</td><td>Purview画面＋公式ドキュメント</td><td>9章／11章</td></tr>
+<tr><td>4</td><td>パスワード有効期限・SharePoint外部共有・テナントレベル分析の現在値</td><td>実機確認（「要確認」項目）</td><td>変更後パラメータシート該当行</td></tr>
+<tr><td>5</td><td>Remove-AllowedConsentPlans適用時の既存試用プラン保持者への影響</td><td>Get-AdminPowerAppLicensesで事前把握</td><td>8章</td></tr>
+<tr><td>6</td><td>エージェントビルダー共有制限機能の提供動向（サポート起票2件のフォローアップ）</td><td>メッセージセンター＋起票ケースの追跡</td><td>10.2（提供されたら設計変更）</td></tr>
+</table>
+
+<h2 id="s17">17. 変更管理・文書管理</h2>
+<ul>
+<li>設定変更は「申請→IT管理責任者承認→実施→変更後パラメータシートへ記録→定例報告」のフローに従う（緊急時は事後承認可。運用設計案7章）。</li>
+<li>本書の改版は版数を上げ、改版履歴を本章に追記する。パラメータシートの設計値変更は本書改版とセットで行う。</li>
+<li>保管場所：本書・パラメータシート・スライド一式は m365-parameter-sheet フォルダ（正本は情シス管理のSharePointサイトへ移すことを推奨）。</li>
+</ul>
+<table>
+<tr><th>版数</th><th>日付</th><th>変更内容</th></tr>
+<tr><td>1.0</td><td>2026-08-03</td><td>初版作成（本紙＋別紙2部の承認提案内容を設計化）</td></tr>
+</table>
+<p style="color:var(--gray);font-size:12px;margin-top:30px;">本書はAI支援により作成した設計ドラフトです。実装前に各設定箇所・仕様を最新の公式情報で確認のうえ、組織の正式な承認手続きを経て適用してください。</p>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll('nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function spy(){let i=secs.length-1;while(i>0&&window.scrollY+120<secs[i].offsetTop)i--;links.forEach(l=>l.classList.remove('active'));links[i].classList.add('active');}
+window.addEventListener('scroll',spy);spy();
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft 365 統制運用設計案</title>
+<style>
+:root{--navy:#1E2761;--navy2:#2F3F94;--ice:#CADCFC;--card:#EEF3FB;--risk:#B23A48;--riskbg:#F9ECED;--green:#2E7D32;--greenbg:#EAF4EB;--amber:#97690A;--amberbg:#FBF3DF;--gray:#5A6472;--graybg:#F1F2F4;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Yu Gothic","Meiryo",sans-serif;color:#222;line-height:1.75;background:#fff;}
+.layout{display:flex;min-height:100vh;}
+nav{width:270px;background:var(--navy);color:#fff;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;padding:24px 0;}
+nav .nav-title{font-size:14px;font-weight:bold;padding:0 20px 14px;border-bottom:1px solid var(--navy2);margin-bottom:10px;color:var(--ice);}
+nav a{display:block;color:#D8E4FA;text-decoration:none;font-size:12.5px;padding:7px 20px;border-left:3px solid transparent;}
+nav a:hover{background:var(--navy2);}
+nav a.active{background:var(--navy2);border-left-color:var(--ice);color:#fff;font-weight:bold;}
+main{margin-left:270px;padding:48px 56px;max-width:1100px;}
+h1{color:var(--navy);font-size:26px;margin-bottom:6px;}
+.docmeta{color:var(--gray);font-size:12.5px;margin-bottom:28px;}
+h2{color:var(--navy);font-size:20px;margin:44px 0 14px;padding:8px 14px;background:var(--card);border-radius:6px;}
+h3{color:var(--navy2);font-size:16px;margin:26px 0 10px;}
+p{margin-bottom:10px;font-size:14px;}
+ul,ol{margin:0 0 12px 22px;font-size:14px;}
+li{margin-bottom:5px;}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:13px;}
+th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-weight:bold;border:1px solid #C9D4E8;}
+td{border:1px solid #C9D4E8;padding:7px 10px;vertical-align:top;}
+tr:nth-child(even) td{background:#F7F9FD;}
+.box{border-radius:8px;padding:14px 18px;margin:14px 0;font-size:13.5px;}
+.box.warn{background:var(--amberbg);border-left:4px solid var(--amber);}
+.box.risk{background:var(--riskbg);border-left:4px solid var(--risk);}
+.box.ok{background:var(--greenbg);border-left:4px solid var(--green);}
+.box.info{background:var(--card);border-left:4px solid var(--navy2);}
+.box b.lbl{display:block;margin-bottom:4px;}
+.freq{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:bold;white-space:nowrap;}
+.freq.d{background:var(--riskbg);color:var(--risk);}
+.freq.w{background:var(--amberbg);color:var(--amber);}
+.freq.m{background:var(--greenbg);color:var(--green);}
+.freq.q{background:var(--card);color:var(--navy);}
+.freq.h{background:var(--graybg);color:var(--gray);}
+a.ext{color:var(--navy2);}
+@media print{nav{display:none;}main{margin:0;padding:10mm;max-width:none;}h2{break-after:avoid;}tr{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+<div class="nav-title">Microsoft 365 統制<br>運用設計案</div>
+<a href="#s1">1. 目的・対象読者</a>
+<a href="#s2">2. 運用体制と権限</a>
+<a href="#s3">3. 運用カレンダー（全体）</a>
+<a href="#s4">4. 定例作業の手順概要</a>
+<a href="#s5">5. 機能更新の確認運用</a>
+<a href="#s6">6. 通知トリアージと初動</a>
+<a href="#s7">7. 変更管理・申請フロー</a>
+<a href="#s8">8. 台帳・記録の定義</a>
+<a href="#s9">9. 引き継ぎチェックリスト</a>
+<a href="#s10">10. 様式：月次チェックリスト</a>
+</nav>
+<main>
+<h1>Microsoft 365 統制 運用設計案</h1>
+<p class="docmeta">版数 1.0 ／ 作成日 2026年8月3日 ／ 対象：設定変更（設計書1.0）適用後の定常運用<br>
+想定読者：<b>現担当者以外の情報システム部門メンバー</b>（本書のみで運用を引き継げることを目標とする）</p>
+
+<h2 id="s1">1. 目的・対象読者</h2>
+<p>本書は、設計書（M365設定変更_設計書.html）で適用した統制を、<b>特定個人に依存せず</b>回し続けるための運用を定義する。作業は「決まった頻度で・決まった手順で・記録を残す」ことを原則とし、判断が必要な場合のエスカレーション先を明確にする。</p>
+<div class="box info"><b class="lbl">運用の3原則（本紙スライドと同じ）</b>①止めない（利用者を萎縮させない）　②頼らない（善意ではなく仕組みと記録）　③言える（監査に「管理・監視できている」と説明できる状態を保つ）。運用が形骸化した時点で③が崩れるため、<b>実施記録が残っていない月を作らない</b>ことを最重要とする。</div>
+
+<h2 id="s2">2. 運用体制と権限</h2>
+<table>
+<tr><th>役割</th><th>担当</th><th>責務</th></tr>
+<tr><td>IT管理責任者</td><td>（役職名を記入）</td><td>変更承認／エスカレーション受け／四半期レビュー</td></tr>
+<tr><td>統制運用担当（正・副）</td><td>（氏名を記入。<b>必ず2名以上</b>）</td><td>本書の定例作業の実施と記録</td></tr>
+<tr><td>通知受け皿</td><td>情シスグループアカウント（共有メールボックス）</td><td>全通知の集約先。メンバーに正・副担当を含める</td></tr>
+</table>
+<table>
+<tr><th>作業</th><th>必要ロール（最小権限）</th><th>備考</th></tr>
+<tr><td>棚卸し・閲覧系（環境/ライセンス/容量）</td><td>Global Reader（PPACインベントリ閲覧可）</td><td>閲覧だけなら管理者ロール不要。日常運用の基本はこれ</td></tr>
+<tr><td>監査ログ検索・エクスポート</td><td>監査閲覧者 相当のPurviewロール</td><td>グローバル管理者を常用しない</td></tr>
+<tr><td>DLP・環境設定の変更</td><td>Power Platform管理者</td><td>変更管理フロー（7章）を経てから使用</td></tr>
+<tr><td>M365組織設定・Copilot設定の変更</td><td>グローバル管理者</td><td>同上。使用は変更作業時のみ</td></tr>
+<tr><td>Purviewポリシーの変更</td><td>コンプライアンス管理者</td><td>同上</td></tr>
+</table>
+<div class="box warn"><b class="lbl">属人化防止の決まり</b>正・副の2名体制を維持し、月次作業は交代で実施する（片方しかできない作業を作らない）。担当変更時は9章の引き継ぎチェックリストを使用する。</div>
+
+<h2 id="s3">3. 運用カレンダー（全体）</h2>
+<table>
+<tr><th style="width:10%">頻度</th><th style="width:34%">作業</th><th>概要／記録先</th></tr>
+<tr><td><span class="freq d">日次</span><br>約5分</td><td>グループ受信箱の通知トリアージ</td><td>新着通知を6章の分類で仕分け。対応要はその場で起票。記録：受信箱のフォルダ分け＋対応ログ</td></tr>
+<tr><td><span class="freq w">週次</span><br>約15分</td><td>①メッセージセンター確認（機能更新）<br>②フロー失敗・停止の確認</td><td>①は5章の手順。②はPower Automate通知＋PPACで停止フローの有無を確認。記録：週次確認ログ</td></tr>
+<tr><td><span class="freq m">月次</span><br>約2時間</td><td>月次定例（10章のチェックリスト）：<br>①監査ログのエクスポート・退避<br>②Copilot Studio共有状況の棚卸し<br>③新規環境・新規エージェントの確認<br>④ライセンス消費・「要注意」警告の確認<br>⑤Copilot Studioクレジット消費の確認<br>⑥Dataverse容量の確認<br>⑦DLPシミュレート検知の確認（「もし止めていたら何件・誰か」を記録）<br>⑧新コネクタの分類審査<br>⑨パラメータシート・台帳の更新</td><td>10章の様式に沿って実施し、チェックリストを月次記録として保存。異常があれば6章の初動へ</td></tr>
+<tr><td><span class="freq q">四半期</span><br>約半日</td><td>①環境台帳の定期棚卸し（全環境）<br>②エージェントビルダー利用のヒアリング・サンプル点検<br>③設定ドリフト点検（変更後パラメータシートと実機の突合）<br>④利用規程の遵守状況確認<br>⑤IT管理責任者への四半期報告</td><td>②はAB製が自動監視不可（仕様）のための代替統制。③は44項目のうちPhase実施済み項目を突合。記録：四半期報告書</td></tr>
+<tr><td><span class="freq h">半期・年次</span></td><td>①パラメータシート全項目の公式ドキュメント突合（設定値の妥当性再評価）<br>②見送り事項の再評価（E5系・E7・マネージド環境）<br>③保持ポリシー年限の規程整合確認<br>④Web検索オン維持（リスク受容）の年次再評価（精度・仕様変更・リスク環境の変化を確認）</td><td>設計書15章の再評価条件に従い、変更が必要なら7章のフローで設計書を改版</td></tr>
+</table>
+
+<h2 id="s4">4. 定例作業の手順概要</h2>
+<h3>4.1 監査ログのエクスポート・退避（月次①）</h3>
+<ol>
+<li>Purviewポータル＞監査＞検索で、対象期間（前月1日〜末日）・全アクティビティを検索。</li>
+<li>結果をCSVエクスポートし、ファイル名「AuditLog_YYYYMM.csv」で情シス専用の保管場所（アクセス制限付きSharePointサイト）へ格納。</li>
+<li>Copilot対話イベント（CopilotInteraction）が含まれていることをサンプル確認。</li>
+<li>10章チェックリストに実施日・件数・格納先を記録。</li>
+</ol>
+<div class="box risk"><b class="lbl">この作業を止めてはいけない理由</b>E3の監査ログ保持は180日。月次退避が6か月止まると、その期間のログは永久に失われる。担当不在時は副担当が必ず代行する。</div>
+<h3>4.2 Copilot Studio共有状況の棚卸し（月次②）</h3>
+<ol>
+<li>PPACのインベントリでエージェント一覧（Copilot Studio製・エージェントビルダー製の両方が表示される）を取得。</li>
+<li>前月一覧と突合し、新規作成・共有範囲の変化を抽出。</li>
+<li>Copilot Studio製は共有先を確認し、組織全体共有・広範囲共有があれば所有者に用途確認。</li>
+<li>エージェントビルダー製は<b>共有先の確認が不可（E7なし・仕様）</b>のため、一覧の増減のみ記録し、気になるものは四半期ヒアリングの対象に積む。</li>
+<li>結果を環境台帳（エージェントタブ）へ記録。</li>
+</ol>
+<h3>4.3 新規環境の確認と払い出し（月次③・随時）</h3>
+<ol>
+<li>PPAC＞環境で一覧を取得し、台帳と突合（作成制限後は原則増えない。増えていたら経路を確認）。</li>
+<li>環境ルーティングで自動作成された開発者環境は台帳に「ルーティング払い出し」として記録。</li>
+<li>新規環境の申請があった場合：用途確認→IT管理責任者承認→作成→<b>ナレッジ（外部ソース）制限・DLP適用を標準セットで設定</b>→台帳記録。</li>
+</ol>
+<h3>4.4 ライセンス・容量・クレジットの定点観測（月次④〜⑥）</h3>
+<ul>
+<li>PPAC＞ライセンス：消費数と「要注意」警告（プレビュー・最大48時間遅延）を確認。Premium自動割当が0件のままであることを確認。</li>
+<li>PPAC＞ライセンス＞Dataverse：容量の使用率を記録。80%超で容量整理または追加購入の検討を起案。</li>
+<li>Copilot Studioクレジット消費レポート：消費傾向を記録。急増があれば該当エージェントの所有者へ確認。</li>
+</ul>
+<h3>4.5 DLPシミュレート検知・新コネクタ審査（月次⑦⑧）</h3>
+<ul>
+<li>Purview DLPのシミュレーション検知件数と、Power Platform側のコネクタ利用の変化を確認し、「もしブロックしていたら何件・誰が該当したか」を記録する。</li>
+<li>実リスクが疑われるものだけ、所有者へのヒアリングを経てブロック化の要否を7章のフローで起案（データに基づく判断。推測で閉じない）。</li>
+<li>当月リリースの新コネクタ（既定＝ブロック）を一覧確認し、業務要望があるものだけ審査してビジネスへ移動。</li>
+</ul>
+
+<h2 id="s5">5. 機能更新の確認運用（重要）</h2>
+<p>Microsoft 365は仕様が毎月変わる。<b>設定は正しくても、仕様変更で前提が崩れる</b>ことがあるため、機能更新の確認を定例運用に組み込む。</p>
+<h3>5.1 週次：メッセージセンター確認</h3>
+<ol>
+<li>M365管理センター＞正常性＞メッセージセンター（通知はグループアカウントにも届く）を開く。</li>
+<li>サービス別フィルター（Microsoft Copilot／Power Platform／Purview）で新着を確認。</li>
+<li>各メッセージを「影響あり（設定・規程の変更が必要）／注視（動向を見る）／影響なし」に3分類。</li>
+<li>「影響あり」は7章の変更管理フローで対応を起案。「注視」は5.2のウォッチリストへ追加。</li>
+<li>週次確認ログに確認日と件数、影響あり案件を記録。</li>
+</ol>
+<h3>5.2 継続ウォッチリスト（2026-08-03時点）</h3>
+<table>
+<tr><th>No</th><th>ウォッチ対象</th><th>確認する内容</th><th>動きがあった場合の対応</th></tr>
+<tr><td>1</td><td><b>エージェントビルダーの共有制限機能</b></td><td>個別共有の制限機能の提供有無（Microsoftサポート起票2件のフォローアップを含む）</td><td>提供されたら即設定を起案（設計書10.2の設計変更）。規程・四半期点検は機能で代替できた時点で縮小</td></tr>
+<tr><td>2</td><td>環境ルーティングの仕様</td><td>前提条件・ライセンス条件・作成される環境種別の変更</td><td>条件が変わったら設定の妥当性を再評価</td></tr>
+<tr><td>3</td><td>E7（Agent 365）の監視機能</td><td>エージェント共有状況の可視化範囲・提供条件・価格</td><td>事前検証→費用対効果→投資判断（設計書15章）</td></tr>
+<tr><td>4</td><td>Copilot対話の保持・監査仕様</td><td>保持ロケーション・監査イベントの仕様変更</td><td>保持ポリシー・監査確認手順の更新</td></tr>
+<tr><td>5</td><td>Copilot Studio／Power Platformのライセンス改定</td><td>クレジット消費レート・Premium要件・無償範囲の変更</td><td>ゼロコスト設計（E3範囲）の前提が崩れないか確認し、崩れる場合は影響試算を起案</td></tr>
+</table>
+<h3>5.3 半期：全項目突合</h3>
+<p>変更後パラメータシートの全44項目について、設定箇所・設計値の前提が最新仕様でも妥当かを公式ドキュメントで確認する（1項目数分×44）。変更が必要な項目は設計書の改版として処理する。主な参照先：<a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-365/admin/" target="_blank" rel="noopener">M365管理</a>／<a class="ext" href="https://learn.microsoft.com/ja-jp/power-platform/admin/" target="_blank" rel="noopener">Power Platform管理</a>／<a class="ext" href="https://learn.microsoft.com/ja-jp/purview/" target="_blank" rel="noopener">Microsoft Purview</a>／<a class="ext" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/" target="_blank" rel="noopener">Copilot Studio</a>。</p>
+
+<h2 id="s6">6. 通知トリアージと初動</h2>
+<table>
+<tr><th>分類</th><th>該当例</th><th>初動（当日中）</th><th>エスカレーション</th></tr>
+<tr><td>A. セキュリティ</td><td>DLPアラート／監査アラート／不審な大量操作</td><td>内容確認→影響範囲の特定（監査ログ検索）→必要なら該当アカウント・フローの一時停止</td><td>実害の可能性がある場合は即IT管理責任者へ（インシデント対応へ移行）</td></tr>
+<tr><td>B. 上限・容量</td><td>Dataverse容量警告／クレジット枯渇予兆／ライセンス「要注意」</td><td>残余の確認→影響業務の特定→対応案（抑制／追加購入申請／静観）を整理</td><td>追加費用が必要な場合は申請としてIT管理責任者へ</td></tr>
+<tr><td>C. 障害</td><td>サービス正常性のインシデント</td><td>影響サービスと社内影響を確認→必要なら利用者周知</td><td>業務影響が大きい場合は責任者へ状況報告</td></tr>
+<tr><td>D. 情報</td><td>メッセージセンター（仕様変更予告）</td><td>週次確認（5章）に回す。緊急性が高いものはその場で3分類</td><td>―</td></tr>
+</table>
+<div class="box info"><b class="lbl">初動の心得</b>フローの停止・設定変更などの対処を行う場合も、必ず「何を根拠に・何をしたか」を対応ログに残す。証跡のない対処は「言える」体制を損なう。</div>
+
+<h2 id="s7">7. 変更管理・申請フロー</h2>
+<h3>7.1 設定変更（統制側の変更）</h3>
+<p>①起案（変更内容・理由・影響・戻し方）→②IT管理責任者の承認→③実施→④<b>変更後パラメータシートへ記録</b>→⑤次回定例で報告。緊急時（セキュリティ初動）は事後承認可だが、24時間以内に起案を追完する。</p>
+<h3>7.2 利用者からの申請（受付窓口はグループアカウント）</h3>
+<table>
+<tr><th>申請</th><th>審査観点</th><th>承認者</th></tr>
+<tr><td>Premiumライセンスの利用</td><td>業務必要性・代替可否（E3範囲で実現できないか）・費用対効果</td><td>IT管理責任者</td></tr>
+<tr><td>新規環境の払い出し</td><td>用途・データ区分・利用者範囲。承認後は標準セット（DLP・ナレッジ制限）を適用</td><td>IT管理責任者</td></tr>
+<tr><td>エージェントの全社展開</td><td>用途・ナレッジソースの内容（機密の直接添付がないか）・共有範囲</td><td>IT管理責任者</td></tr>
+<tr><td>コネクタの分類変更（ブロック解除）</td><td>接続先の信頼性・データの流れ・契約有無</td><td>IT管理責任者</td></tr>
+<tr><td>管理環境への昇格（開発者環境から）</td><td>業務常用の実態・所有者・保守体制</td><td>IT管理責任者</td></tr>
+</table>
+<div class="box ok"><b class="lbl">利用者対応の原則</b>「禁止」で返さず、「この方法ならできます」を添えて返す（例：Premiumコネクタ却下時はSharePointリスト案を提示）。統制部門が利用促進の敵にならないことが、この運用全体の前提である。</div>
+
+<h2 id="s8">8. 台帳・記録の定義</h2>
+<table>
+<tr><th>記録</th><th>内容</th><th>更新タイミング</th></tr>
+<tr><td>変更後パラメータシート</td><td>44項目の設計値と実施記録（実施後の値・実施日・実施者）</td><td>設定変更のたび／四半期ドリフト点検</td></tr>
+<tr><td>環境台帳</td><td>環境名・種類・作成者・作成日・用途・Dataverse有無・DLP/ナレッジ制限適用状況・判定（管理/存続/削除）</td><td>月次③／払い出し時／四半期棚卸し</td></tr>
+<tr><td>エージェント台帳（環境台帳のタブ）</td><td>エージェント名・種別（CS/AB）・所有者・共有範囲（CSのみ）・ナレッジソース概要</td><td>月次②／承認展開時</td></tr>
+<tr><td>監査ログ退避</td><td>AuditLog_YYYYMM.csv（アクセス制限付き保管場所）</td><td>月次①</td></tr>
+<tr><td>週次確認ログ</td><td>メッセージセンター確認結果・フロー停止確認</td><td>週次</td></tr>
+<tr><td>月次チェックリスト</td><td>10章の様式の実施記録</td><td>月次</td></tr>
+<tr><td>対応ログ</td><td>通知トリアージでの対応・根拠・結果</td><td>都度</td></tr>
+<tr><td>四半期報告書</td><td>棚卸し結果・違反/例外件数・ウォッチリスト更新・改善提案</td><td>四半期</td></tr>
+</table>
+
+<h2 id="s9">9. 引き継ぎチェックリスト</h2>
+<ol>
+<li>□ 情シスグループアカウントのメンバーに新担当を追加し、旧担当の要否を見直した</li>
+<li>□ 必要ロール（2章の表）を新担当へ割当て、旧担当の不要ロールを剥奪した（最小権限の維持）</li>
+<li>□ 本書・設計書・変更後パラメータシート・環境台帳の保管場所と編集権限を引き継いだ</li>
+<li>□ 月次作業（10章）を新旧並走で1回実施した</li>
+<li>□ 継続ウォッチリスト（5.2）の背景を説明した（特に：ABの共有制限はMS確認済みで「無い」こと／E7検討の状態／Microsoftサポート起票2件のケース番号と経緯）</li>
+<li>□ 未完了の移行案件・例外承認中の案件の一覧を引き継いだ</li>
+<li>□ 保持ポリシー年限・再評価予定（Web検索オフ等）の判断経緯を説明した</li>
+<li>□ 引き継ぎ完了をIT管理責任者へ報告した</li>
+</ol>
+
+<h2 id="s10">10. 様式：月次チェックリスト（印刷・複製して使用）</h2>
+<table>
+<tr><th style="width:6%">No</th><th style="width:34%">作業</th><th style="width:12%">実施日</th><th style="width:12%">実施者</th><th>結果・特記事項（異常なし の場合も「異常なし」と記入）</th></tr>
+<tr><td>1</td><td>監査ログのエクスポート・退避（前月分）</td><td></td><td></td><td>件数：　　格納先：</td></tr>
+<tr><td>2</td><td>Copilot Studio共有状況の棚卸し</td><td></td><td></td><td>新規：　件／共有変化：　件</td></tr>
+<tr><td>3</td><td>新規環境・エージェントの確認と台帳更新</td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>ライセンス消費・「要注意」警告の確認</td><td></td><td></td><td>Premium自動割当0件の確認：</td></tr>
+<tr><td>5</td><td>Copilot Studioクレジット消費の確認</td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td>Dataverse容量の確認（使用率）</td><td></td><td></td><td>　　％（80%超なら起案）</td></tr>
+<tr><td>7</td><td>DLP違反・ブロックイベントの確認</td><td></td><td></td><td></td></tr>
+<tr><td>8</td><td>新コネクタの分類審査</td><td></td><td></td><td>新規：　件／許可：　件</td></tr>
+<tr><td>9</td><td>パラメータシート・台帳の更新反映</td><td></td><td></td><td></td></tr>
+<tr><td>10</td><td>（週次分の確認）メッセージセンター4週分の消化確認</td><td></td><td></td><td>影響あり案件：　件</td></tr>
+</table>
+<p style="color:var(--gray);font-size:12px;margin-top:30px;">本書はAI支援により作成した運用設計ドラフトです。体制名・担当名・保管場所を自組織の実際に合わせて記入し、正式な運用規程として承認のうえ使用してください。</p>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll('nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function spy(){let i=secs.length-1;while(i>0&&window.scrollY+120<secs[i].offsetTop)i--;links.forEach(l=>l.classList.remove('active'));links[i].classList.add('active');}
+window.addEventListener('scroll',spy);spy();
+</script>
+</body>
+</html>
